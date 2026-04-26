@@ -18,15 +18,16 @@ export const errorHandler = (
   if (err instanceof AppError) {
     statusCode = err.statusCode;
     code = err.code;
-    details = err.details;
 
+    // 🔐 SECURITY RULE
     if (isProduction && err.type === ErrorType.PROGRAMMING) {
       message = "Internal server error";
+      details = undefined;
     } else {
       message = err.message;
+      details = err.details;
     }
   } else {
-    // Unknown error (programming bug)
     console.error("UNHANDLED ERROR:", err);
 
     if (!isProduction && err instanceof Error) {
@@ -39,7 +40,7 @@ export const errorHandler = (
     error: {
       code,
       message,
-      details,
+      details: isProduction ? undefined : details,
       path: req.originalUrl,
     },
   });

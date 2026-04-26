@@ -1,4 +1,5 @@
 import { getContext } from "../middlewares/requestContext";
+import { maskSensitiveData } from "./mask";
 
 type LogLevel = "INFO" | "ERROR" | "WARN" | "DEBUG";
 
@@ -10,7 +11,7 @@ const format = (level: LogLevel, message: string, meta?: any) => {
     message,
     requestId: context?.requestId,
     timestamp: new Date().toISOString(),
-    ...meta,
+    meta: maskSensitiveData(meta),
   };
 };
 
