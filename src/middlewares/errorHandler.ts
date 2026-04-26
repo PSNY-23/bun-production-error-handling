@@ -1,13 +1,17 @@
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../errors";
 import { ErrorType } from "../errors";
+import { transformError } from "../errors/transformError";
+import { logger } from "../utils/logger";
+import { apiError } from "../utils/apiResponse";
 
 export const errorHandler = (
-  err: unknown,
+  _err: unknown,
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
+  const err = transformError(_err);
   const isProduction = process.env.NODE_ENV === "production";
 
   let statusCode = 500;
@@ -23,25 +27,36 @@ export const errorHandler = (
     if (isProduction && err.type === ErrorType.PROGRAMMING) {
       message = "Internal server error";
       details = undefined;
+      logger.error(`[BUG] ${err.message}`, {
+        stack: err.stack,
+        path: req.originalUrl,
+      });
     } else {
       message = err.message;
       details = err.details;
+
+      if (err.type === ErrorType.INFRASTRUCTURE) {
+        logger.error(`[INFRA] ${err.message}`, { details: err.details });
+      } else {
+        logger.warn(`[OPERATIONAL] ${err.message}`, { code: err.code });
+      }
     }
   } else {
-    console.error("UNHANDLED ERROR:", err);
+    logger.error("UNHANDLED NON-APP ERROR:", err);
 
     if (!isProduction && err instanceof Error) {
       message = err.message;
     }
   }
 
-  res.status(statusCode).json({
-    success: false,
-    error: {
-      code,
-      message,
-      details: isProduction ? undefined : details,
-      path: req.originalUrl,
-    },
-  });
+  res
+    .status(statusCode)
+    .json(
+      apiError(
+        code,
+        message,
+        isProduction ? undefined : details,
+        req.originalUrl,
+      ),
+    );
 };
