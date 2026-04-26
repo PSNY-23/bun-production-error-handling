@@ -1,5 +1,6 @@
 import app from "./app";
 import { env } from "./config/env";
+import { logger } from "./utils/logger";
 
 const PORT = env.PORT;
 
@@ -19,12 +20,16 @@ const PORT = env.PORT;
 //   ↓
 // Client
 
+
+
 process.on("uncaughtException", (err) => {
-  console.error("UNCAUGHT EXCEPTION:", err);
+  logger.error("UNCAUGHT EXCEPTION", err);
+  process.exit(1);
 });
 
 process.on("unhandledRejection", (err) => {
-  console.error("UNHANDLED REJECTION:", err);
+  logger.error("UNHANDLED REJECTION", err);
+  process.exit(1);
 });
 
 const server = app.listen(PORT, () => {

@@ -1,0 +1,96 @@
+
+===========================================================
+At MNC scale, every error must belong to a category:
+1. Operational Errors (Expected)
+Examples:Validation failure, Authentication failure, Not found, Business rule violation, Rate limiting
+What to do: These are safe to return to client.
+
+2. Programmer Errors (Bugs)
+Example: Undefined variables, Type errors, Null dereference, Logic faults
+What to do: Be logged, Trigger alerts, Never expose details to client
+
+3. Infrastructure Errors
+Example: DB down, Redis timeout, External API failure
+What to do: Retried (if safe), Wrapped into service-level errors, Monitored with circuit breakers
+
+====================================================
+Standard Error Object Design (Contract)
+
+Every error must follow a unified schema:
+{
+  success: false,
+  error: {
+    code: "USER_NOT_FOUND",
+    message: "User does not exist",
+    statusCode: 404,
+    type: "OPERATIONAL",
+    timestamp: "2026-04-26T10:00:00Z",
+    path: "/api/users/123",
+    correlationId: "abc-xyz-123"
+  }
+}
+
+=========================================================
+AppError + Specialized Errors
+
+SpecializedError = {
+  ValidationError
+AuthenticationError
+AuthorizationError
+NotFoundError
+ConflictError
+RateLimitError
+ExternalServiceError
+}
+=============================
+Async Error handler
+================================
+Centralized Global error handler middleware
+
+===================================
+Request Correlation Pattern (Observability)
+
+Every request must have a trace ID:
+
+import { randomUUID } from "crypto";
+
+app.use((req, res, next) => {
+  req.id = randomUUID();
+  res.setHeader("X-Correlation-ID", req.id);
+  next();
+});
+
+================================
+ValidationError
+===============================
+Service layer wrapping pattern
+==============================
+Process level safety nets
+eg: uncaughtException, unhandledRejection
+
+==================================
+logging strategy: 
+Winston / Pino
+ELK Stack
+Datadog Logs
+
+================================
+Monitoring and alerting pattern:
+Errors should flow into:
+
+Metrics (Prometheus)
+Logs (ELK / Datadog)
+Traces (OpenTelemetry)
+Alerts (PagerDuty / Opsgenie)
+
+Key metrics:
+
+error rate per endpoint
+error type distribution
+external dependency failures
+latency vs error correlation
+
+=====================================
+Circuit Breaker + Retry Pattern (Infrastructure Layer)
+
+
