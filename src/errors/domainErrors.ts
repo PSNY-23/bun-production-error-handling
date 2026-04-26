@@ -24,3 +24,9 @@ export class ForbiddenError extends AppError {
     super(message, 403, "FORBIDDEN");
   }
 }
+
+export class GatewayTimeoutError extends AppError {
+  constructor(message: string = "Gateway timeout") {
+    super(message, 504, "GATEWAY_TIMEOUT");
+  }
+}
