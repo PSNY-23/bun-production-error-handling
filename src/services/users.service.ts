@@ -1,11 +1,14 @@
 import { NotFoundError } from "../errors";
+import { logger } from "../utils/logger";
 
 export const getUserById = async (id: string) => {
-  // Fake DB
+  logger.info("Fetching user", { userId: id });
+
   const user = null;
 
   if (!user) {
-    throw new NotFoundError("User"); // 🔥 Phase 1 usage
+    logger.error("User not found", { userId: id });
+    throw new NotFoundError("User");
   }
 
   return user;
